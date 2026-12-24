@@ -12,12 +12,13 @@
 A complete MySQL 8.0 database project for managing scholarship cycles, student applications,
 document verification, reviewer scoring, quota-based award selection, disbursements, security
 and auditing. Everything lives in the `database/` folder (SQL files, experiment scripts,
-captured evidence and guides).
+captured evidence and guides), with an optional Flask + MySQL web portal in `web/`.
 
 ```
 Final-Project-DB-20243120001-20243120018-20243120026/
 ├─ README.md          <- this file (overview)
-└─ database/          <- complete database project (SQL, experiments, evidence, guides)
+├─ database/          <- complete database project (SQL, experiments, evidence, guides)
+└─ web/               <- Flask web portal for students, reviewers, committee, finance and admin
 ```
 
 ## Quick start
@@ -29,6 +30,17 @@ $env:MYSQL_PWD = "<root password>"
 ```
 
 `run_all.ps1` rebuilds `scholarship_db` from scratch (runs `sql/01` … `09`, then `99_verify.sql`).
+
+## Web version (optional)
+
+```powershell
+cd web
+python -m pip install -r requirements.txt
+python app.py
+```
+
+Open **http://127.0.0.1:5050** and pick a demo role on the login screen. See `web/README.md`
+for demo accounts, portal features and configuration.
 
 ## What is inside `database/`
 
@@ -49,5 +61,5 @@ $env:MYSQL_PWD = "<root password>"
 | Evidence | `evidence/` — captured outputs (`functional_tests.log`, `concurrency_demo.log`, `index_bench_results.md`, `recovery_demo.log`, `queries_output.txt`, `backup_full.sql`) |
 | Documentation | `database/README.md` (full docs, requirements checklist, normalization notes, demo logins), `database/DEMO_GUIDE.md` (MySQL Workbench walkthrough and live demo cheat sheet) |
 
-See **`database/README.md`** for the full documentation and **`database/DEMO_GUIDE.md`** for the
-Workbench guide and demo flow.
+See **`database/README.md`** for the full database documentation, **`database/DEMO_GUIDE.md`** for the
+Workbench guide and demo flow, and **`web/README.md`** for the web portal.
