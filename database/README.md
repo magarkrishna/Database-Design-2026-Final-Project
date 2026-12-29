@@ -168,6 +168,7 @@ database/
 │  ├─ 10_analytical_queries.sql    # Q1-Q10 reporting queries
 │  ├─ 11_recovery_demo.sql         # recovery runbook / inspection script
 │  ├─ 12_demo_showcase.sql         # safe read-only / rolled-back Workbench demo
+│  ├─ 13_teacher_demo.sql          # teacher Q&A query pack (read-only / rolled-back)
 │  └─ 99_verify.sql                # object counts, row counts, 8 integrity checks
 ├─ experiments/
 │  ├─ functional_tests.py          # procedures, triggers, roles, injection (49 checks)

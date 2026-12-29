@@ -1,18 +1,16 @@
--- =====================================================================
 -- File    : 03_seed_reference.sql
 -- Purpose : Reference / master data: faculties, departments, terms,
 --           scholarship categories, scholarships, reviewers,
 --           scholarship cycles and the scoring rubric per cycle.
--- =====================================================================
 
 USE scholarship_db;
 
--- Faculties -----------------------------------------------------------
+-- Faculties
 INSERT INTO faculty (faculty_id, faculty_name) VALUES
   (1, 'Faculty of Computing and Information'),
   (2, 'Faculty of Business and Economics');
 
--- Departments ---------------------------------------------------------
+-- Departments
 INSERT INTO department (dept_id, dept_code, dept_name, faculty_id) VALUES
   (1, 'CS',   'Computer Science',            1),
   (2, 'SE',   'Software Engineering',        1),
@@ -21,7 +19,7 @@ INSERT INTO department (dept_id, dept_code, dept_name, faculty_id) VALUES
   (5, 'FIN',  'Finance',                     2),
   (6, 'IB',   'International Business',      2);
 
--- Academic terms ------------------------------------------------------
+-- Academic terms
 INSERT INTO academic_term (term_id, term_name, start_date, end_date, is_current) VALUES
   (1, '2024-2025 Fall',   '2024-09-01', '2025-01-15', FALSE),
   (2, '2024-2025 Spring', '2025-02-20', '2025-07-10', FALSE),
@@ -29,7 +27,7 @@ INSERT INTO academic_term (term_id, term_name, start_date, end_date, is_current)
   (4, '2025-2026 Spring', '2026-02-20', '2026-07-10', FALSE),
   (5, '2026-2027 Fall',   '2026-09-01', '2027-01-15', TRUE);
 
--- Scholarship categories ---------------------------------------------
+-- Scholarship categories
 INSERT INTO scholarship_category (category_id, category_name, default_amount) VALUES
   (1, 'Merit-based',  3000.00),
   (2, 'Need-based',   5000.00),
@@ -37,7 +35,7 @@ INSERT INTO scholarship_category (category_id, category_name, default_amount) VA
   (4, 'Service',      2000.00),
   (5, 'Special Talent', 2500.00);
 
--- Scholarships --------------------------------------------------------
+-- Scholarships
 INSERT INTO scholarship (scholarship_id, scholarship_code, scholarship_name, category_id, sponsor, description) VALUES
   (1, 'NES', 'National Encouragement Scholarship', 2, 'Ministry of Education',
        'Awarded to high-achieving students with demonstrated financial need.'),
@@ -52,7 +50,7 @@ INSERT INTO scholarship (scholarship_id, scholarship_code, scholarship_name, cat
   (6, 'EHG', 'Emergency Hardship Grant', 2, 'Student Aid Centre',
        'One-off support for students facing sudden hardship.');
 
--- Reviewers (two per department) --------------------------------------
+-- Reviewers (two per department)
 INSERT INTO reviewer (reviewer_id, staff_no, full_name, email, phone, dept_id, title, max_load) VALUES
   (1,  'R001', 'Dr. Li Ming',    'li.ming@ynu.edu.cn',    '13900010001', 1, 'Associate Professor', 10),
   (2,  'R002', 'Dr. Wang Hong',  'wang.hong@ynu.edu.cn',  '13900010002', 1, 'Professor',           10),
@@ -67,7 +65,7 @@ INSERT INTO reviewer (reviewer_id, staff_no, full_name, email, phone, dept_id, t
   (11, 'R011', 'Dr. Xu Tao',     'xu.tao@ynu.edu.cn',     '13900010011', 6, 'Associate Professor', 10),
   (12, 'R012', 'Dr. Hu Min',     'hu.min@ynu.edu.cn',     '13900010012', 6, 'Professor',           10);
 
--- Scholarship cycles --------------------------------------------------
+-- Scholarship cycles
 -- Cycles 1-8  : past cycles, already completed with awards.
 -- Cycle  9    : reviewing, quota 3, 6 reviewed candidates
 --               -> used by the quota-race concurrency experiment.
@@ -90,7 +88,7 @@ INSERT INTO scholarship_cycle
   (11, 3, 5, 2, 4000.00, 3.20, 60,     NULL, DATE_SUB(NOW(), INTERVAL 10 DAY), DATE_ADD(NOW(), INTERVAL 20 DAY), 'open'),
   (12, 4, 5, 3, 2000.00, 2.80, 60,     NULL, DATE_ADD(NOW(), INTERVAL 5 DAY),  DATE_ADD(NOW(), INTERVAL 30 DAY), 'draft');
 
--- Scoring rubric: 2 criteria per cycle, weights always add up to 100 ----
+-- Scoring rubric: 2 criteria per cycle, weights always add up to 100
 INSERT INTO cycle_criterion (criterion_id, cycle_id, criterion_name, weight, max_score) VALUES
   (1,  1,  'Academic Performance', 60, 100), (2,  1,  'Financial Need',       40, 100),
   (3,  2,  'Academic Performance', 70, 100), (4,  2,  'Extracurricular',      30, 100),

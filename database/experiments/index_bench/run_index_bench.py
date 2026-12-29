@@ -61,9 +61,7 @@ def must(sql, db=None, timeout=300):
     return out
 
 
-# ---------------------------------------------------------------------
 # Benchmark queries (scaled-down versions of the reporting queries)
-# ---------------------------------------------------------------------
 QUERIES = {
     "BQ1": {
         "title": "Applications of a cycle with a given status, newest first",
@@ -172,7 +170,7 @@ def main():
     for q in QUERIES.values():
         run_sql(f"USE {BENCH_DB};\nEXPLAIN ANALYZE {q['sql']};")
 
-    # ---------------- baseline (only PK / UNIQUE / FK indexes) ----------
+    # baseline (only PK / UNIQUE / FK indexes)
     print("[4/6] Baseline measurements ...")
     baseline = {}
     for key, q in QUERIES.items():
@@ -180,7 +178,7 @@ def main():
         baseline[key] = dict(times=times, min_ms=min(times), plan=plan)
         print(f"      {key}: {min(times):8.3f} ms   {q['title']}")
 
-    # ---------------- apply final indexes from sql/02_indexes.sql --------
+    # apply final indexes from sql/02_indexes.sql
     print("[5/6] Applying sql/02_indexes.sql ...")
     idx_sql = (ROOT / "sql" / "02_indexes.sql").read_text(encoding="utf-8")
     must(idx_sql.replace("scholarship_db", BENCH_DB), BENCH_DB)
@@ -194,7 +192,7 @@ def main():
         optimized[key] = dict(times=times, min_ms=min(times), plan=plan)
         print(f"      {key}: {min(times):8.3f} ms   {q['title']}")
 
-    # ---------------- rejected candidate: single-column status index -----
+    # rejected candidate: single-column status index
     print("[6/6] Testing rejected candidate index on application(status) ...")
     times, plan = measure(QUERIES["BQ5"]["sql"])
     optimized["BQ5"] = dict(times=times, min_ms=min(times), plan=plan)
@@ -205,7 +203,7 @@ def main():
     must("DROP INDEX idx_application_status_only ON application;", BENCH_DB)
     print(f"      BQ5 baseline {bq5_baseline_ms:.3f} ms, with single-column status index {min(rejected_times):.3f} ms")
 
-    # ---------------- write report --------------------------------------
+    # write report
     lines = []
     a = lines.append
     a("# Index Benchmark Results")

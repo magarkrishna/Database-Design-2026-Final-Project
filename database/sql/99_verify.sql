@@ -1,13 +1,11 @@
--- =====================================================================
 -- File    : 99_verify.sql
 -- Purpose : Sanity checks after building the database.
 --           Every integrity check should return 0 rows (or the expected
 --           count shown in the comment).
--- =====================================================================
 
 USE scholarship_db;
 
--- 1. Object counts ------------------------------------------------------
+-- 1. Object counts
 SELECT 'base tables' AS object, COUNT(*) AS actual, '20' AS expected
   FROM information_schema.tables
  WHERE table_schema = 'scholarship_db' AND table_type = 'BASE TABLE'
@@ -31,7 +29,7 @@ UNION ALL
 SELECT 'demo users', COUNT(*), '6'
   FROM mysql.user WHERE user IN ('s20243120001','s20243120018','rev_li','com_wang','fin_zhao','admin_app');
 
--- 2. Seed row counts (50+ records per major table) ----------------------
+-- 2. Seed row counts (50+ records per major table)
 SELECT 'student' AS table_name, COUNT(*) AS rows_count FROM student
 UNION ALL SELECT 'student_term_record', COUNT(*) FROM student_term_record
 UNION ALL SELECT 'application', COUNT(*) FROM application
@@ -44,7 +42,7 @@ UNION ALL SELECT 'award', COUNT(*) FROM award
 UNION ALL SELECT 'disbursement', COUNT(*) FROM disbursement
 UNION ALL SELECT 'audit_log', COUNT(*) FROM audit_log;
 
--- 3. Integrity checks: all of these must return 0 rows ------------------
+-- 3. Integrity checks: all of these must return 0 rows
 
 -- 3a. no cycle gives more active awards than its quota
 SELECT 'award quota violated' AS check_name, c.cycle_id, c.quota, COUNT(aw.award_id) AS active_awards
@@ -108,7 +106,7 @@ SELECT c.cycle_id, c.quota, c.status,
   FROM scholarship_cycle c
  WHERE c.cycle_id = 9;
 
--- 5. Open cycle 11 is visible and Krishna is eligible (1 row expected) ----
+-- 5. Open cycle 11 is visible and Krishna is eligible (1 row expected)
 SELECT student_id, full_name, cgpa, credits_earned
   FROM v_cycle_eligibility
  WHERE cycle_id = 11 AND student_id = '20243120001';

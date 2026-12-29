@@ -1,4 +1,3 @@
-# =====================================================================
 # run_all.ps1 - rebuild scholarship_db from scratch
 #
 # Usage (PowerShell):
@@ -8,7 +7,6 @@
 #   .\run_all.ps1 -Password "<root password>"
 #
 # Optional: -MysqlDir "C:\Program Files\MySQL\MySQL Server 8.0\bin"
-# =====================================================================
 param(
   [string]$MysqlDir = "C:\Program Files\MySQL\MySQL Server 8.0\bin",
   [string]$Password = $env:MYSQL_PWD

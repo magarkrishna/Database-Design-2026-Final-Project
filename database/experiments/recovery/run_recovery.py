@@ -134,7 +134,7 @@ def experiment_r2():
     backup_file = EVIDENCE / "backup_full.sql"
     EVIDENCE.mkdir(exist_ok=True)
 
-    # ---- full backup (position P0 is taken before the snapshot)
+    # full backup (position P0 is taken before the snapshot)
     pos_file, pos0 = master_status()
     log(f"Starting binlog position P0 = {pos_file}:{pos0}")
     log("-- running mysqldump --single-transaction --routines --triggers ...")
@@ -149,7 +149,7 @@ def experiment_r2():
         return
     log(f"backup size: {backup_file.stat().st_size / 1024:.1f} KB")
 
-    # ---- committed changes AFTER the backup
+    # committed changes AFTER the backup
     log("")
     log("-- committed changes made AFTER the backup:")
     log("   INSERT category 'Recovery Test Category' (1234.00);")
@@ -166,13 +166,13 @@ def experiment_r2():
     pos_file2, pos1 = master_status()
     log(f"Binlog position P1 (after the committed changes, before the disaster) = {pos_file2}:{pos1}")
 
-    # ---- disaster
+    # disaster
     log("")
     log("-- simulating a disaster: DROP DATABASE scholarship_db;")
     query("DROP DATABASE scholarship_db;")
     log("databases after the disaster: " + (query("SHOW DATABASES LIKE 'scholarship_db';") or "(scholarship_db is gone)"))
 
-    # ---- restore the full backup
+    # restore the full backup
     log("")
     log("-- restoring evidence/backup_full.sql ...")
     with open(backup_file, "rb") as fh:
@@ -187,7 +187,7 @@ def experiment_r2():
     show_table("phone right after restore (old value, changes after the backup are missing)",
                "USE scholarship_db; SELECT student_id, phone FROM student WHERE student_id = '20243120001';")
 
-    # ---- replay the binlog from P0 to P1
+    # replay the binlog from P0 to P1
     log("")
     log(f"-- replaying binlog events from {pos_file}:{pos0} to {pos_file2}:{pos1} ...")
     # The data directory is not readable for a normal Windows user, so the
@@ -214,7 +214,7 @@ def experiment_r2():
         return
     log(f"replayed {len(replay_bytes) / 1024:.1f} KB of binlog SQL")
 
-    # ---- verify recovery
+    # verify recovery
     log("")
     log("-- verification after backup + binlog replay (point-in-time recovery):")
     show_table("category created after the backup is back",
@@ -233,7 +233,7 @@ def experiment_r2():
         "re-applied every committed change up to P1 (the destructive DDL came after P1 and was not "
         "replayed). Committed work is durable and recoverable.")
 
-    # ---- cleanup back to the seed state
+    # cleanup back to the seed state
     query("USE scholarship_db; DELETE FROM scholarship_category WHERE category_name = 'Recovery Test Category';")
     query("USE scholarship_db; UPDATE student SET phone = '13810002774' WHERE student_id = '20243120001';")
     log("(cleanup: test category removed, student phone restored)")

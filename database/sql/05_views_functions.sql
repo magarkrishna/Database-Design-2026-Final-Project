@@ -1,10 +1,8 @@
--- =====================================================================
 -- File    : 05_views_functions.sql
 -- Purpose : Helper functions + views.
 --           * derived values (GPA, credits, weighted score, ranking)
 --           * finance / assignment summaries
 --           * row-level restricted views used by the security section
--- =====================================================================
 
 USE scholarship_db;
 
@@ -41,9 +39,7 @@ END$$
 
 DELIMITER ;
 
--- ---------------------------------------------------------------------
 -- v_student_gpa : student + derived cumulative GPA / credits
--- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_student_gpa AS
 SELECT s.student_id,
        s.full_name,
@@ -53,12 +49,10 @@ SELECT s.student_id,
        fn_earned_credits(s.student_id) AS credits_earned
   FROM student s;
 
--- ---------------------------------------------------------------------
 -- v_application_score : weighted final score of every reviewed application.
 --   review total = SUM(score / max_score * weight) * 100 / SUM(weight)
 --   final score  = AVG(review total) over non-conflicting reviews
 --   Conflict-flagged assignments and missing reviews are excluded.
--- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_application_score AS
 SELECT ra.application_id,
        COUNT(DISTINCT r.review_id) AS review_count,
@@ -75,9 +69,7 @@ SELECT ra.application_id,
  WHERE ra.conflict_flag = FALSE
  GROUP BY ra.application_id;
 
--- ---------------------------------------------------------------------
 -- v_application_summary : application + student + scholarship + score
--- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_application_summary AS
 SELECT a.application_id,
        a.student_id,
@@ -99,9 +91,7 @@ SELECT a.application_id,
   JOIN academic_term t ON t.term_id = c.term_id
   LEFT JOIN v_application_score sc_res ON sc_res.application_id = a.application_id;
 
--- ---------------------------------------------------------------------
 -- v_cycle_ranking : ranking of reviewed applications inside each cycle
--- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_cycle_ranking AS
 SELECT a.cycle_id,
        s.application_id,
@@ -114,11 +104,9 @@ SELECT a.cycle_id,
   JOIN application a ON a.application_id = s.application_id
   JOIN student st ON st.student_id = a.student_id;
 
--- ---------------------------------------------------------------------
 -- v_cycle_eligibility : academically eligible active students per cycle
 --   (family-income rule is checked at submission time because income is
 --    declared inside each application).
--- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_cycle_eligibility AS
 SELECT c.cycle_id,
        g.student_id,
@@ -130,9 +118,7 @@ SELECT c.cycle_id,
  WHERE g.cgpa >= c.min_gpa
    AND g.credits_earned >= c.min_credits;
 
--- ---------------------------------------------------------------------
 -- v_open_cycles : public information for students (open cycles only)
--- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_open_cycles AS
 SELECT c.cycle_id,
        sc.scholarship_code,
@@ -153,9 +139,7 @@ SELECT c.cycle_id,
   JOIN academic_term t ON t.term_id = c.term_id
  WHERE c.status = 'open';
 
--- ---------------------------------------------------------------------
 -- v_finance_awards : award + student + payment totals
--- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_finance_awards AS
 SELECT aw.award_id,
        aw.application_id,
@@ -183,10 +167,8 @@ SELECT aw.award_id,
           sc.scholarship_name, t.term_name, aw.rank_no, aw.amount, aw.status,
           aw.awarded_at, aw.approved_by;
 
--- ---------------------------------------------------------------------
 -- v_assignment_details : reviewer assignments with applicant basics
 --   (committee view: no contact details, no family income)
--- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_assignment_details AS
 SELECT ra.assignment_id,
        ra.reviewer_id,
@@ -214,11 +196,9 @@ SELECT ra.assignment_id,
   JOIN scholarship sc ON sc.scholarship_id = c.scholarship_id
   LEFT JOIN review r ON r.assignment_id = ra.assignment_id;
 
--- ---------------------------------------------------------------------
 -- Row-level restricted views (security section)
 -- USER() returns the MySQL login of the client, so each user only sees
 -- the rows mapped to their account in app_account.
--- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_student_own_applications AS
 SELECT a.application_id,
        a.student_id,
@@ -289,11 +269,9 @@ SELECT ra.assignment_id,
           AND acc.is_active = TRUE
        );
 
--- ---------------------------------------------------------------------
 -- v_reviewer_scores : own review scores only. Reviewers have no direct
 --   SELECT on the base review / review_score tables; this view is their
 --   read path after inserting reviews and scores for their assignments.
--- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_reviewer_scores AS
 SELECT rs.review_id,
        ra.assignment_id,
@@ -315,9 +293,7 @@ SELECT rs.review_id,
           AND acc.is_active = TRUE
        );
 
--- ---------------------------------------------------------------------
 -- fn_application_score : convenience wrapper around v_application_score
--- ---------------------------------------------------------------------
 DELIMITER $$
 CREATE FUNCTION fn_application_score(p_application_id INT)
 RETURNS DECIMAL(5,2)

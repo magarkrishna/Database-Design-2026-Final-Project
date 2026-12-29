@@ -101,7 +101,7 @@ def section(title):
     log("=" * 70)
 
 
-# ---------------------------------------------------------------- resets
+# resets
 RESET_CYCLE9 = """
 USE scholarship_db;
 DELETE d FROM disbursement d JOIN award aw ON aw.award_id = d.award_id WHERE aw.cycle_id = 9;
@@ -115,7 +115,7 @@ def reset_cycle9():
     run_sql(RESET_CYCLE9)
 
 
-# ------------------------------------------------------------------- T1
+# T1
 def experiment_t1():
     section("T1  DUPLICATE SUBMISSION RACE (UNIQUE constraint + row lock)")
     run_sql("USE scholarship_db; DELETE FROM application WHERE student_id = '20243120001' AND cycle_id = 11;")
@@ -142,11 +142,11 @@ def experiment_t1():
     return res_b[0] != 0  # B must fail with duplicate-key error
 
 
-# ------------------------------------------------------------------- T2
+# T2
 def experiment_t2():
     section("T2  QUOTA RACE: NAIVE (no cycle lock)  vs  FIXED (stored procedure)")
 
-    # ---- naive version -------------------------------------------------
+    # naive version
     log("")
     log("[T2-naive] two sessions read awarded_count = 0, sleep, then each awards 3 candidates")
     reset_cycle9()
@@ -175,7 +175,7 @@ def experiment_t2():
         "The trigger's quota check uses the transaction's snapshot, so it could not see the other "
         "uncommitted batch; the unique key only prevents awarding the SAME application twice.")
 
-    # ---- fixed version -------------------------------------------------
+    # fixed version
     log("")
     log("[T2-fixed] the same race using sp_allocate_scholarships() (SELECT ... FOR UPDATE on the cycle row)")
     reset_cycle9()
@@ -206,7 +206,7 @@ def experiment_t2():
     reset_cycle9()
 
 
-# ------------------------------------------------------------------- T3
+# T3
 def reader_sql(level, first_select, second_select, sleep_seconds):
     return f"""
 USE scholarship_db;
@@ -222,7 +222,7 @@ COMMIT;
 def experiment_t3():
     section("T3  ISOLATION LEVELS")
 
-    # ---- T3a non-repeatable read --------------------------------------
+    # T3a non-repeatable read
     log("")
     log("[T3a] non-repeatable read: reader reads cycle 12 status twice; writer changes it between the reads")
     writer_status = """
@@ -250,7 +250,7 @@ SELECT 'writer committed: cycle 12 status changed draft -> open' AS writer_resul
     log("Conclusion: under READ COMMITTED the second read sees 'open' (non-repeatable read); "
         "under REPEATABLE READ it still sees 'draft' because the snapshot is fixed at the first read.")
 
-    # ---- T3b phantom read ---------------------------------------------
+    # T3b phantom read
     log("")
     log("[T3b] phantom read: reader counts applications of cycle 12; writer inserts a new application between the reads")
     phantom_cleanup = ("USE scholarship_db; DELETE FROM application WHERE cycle_id = 12 "

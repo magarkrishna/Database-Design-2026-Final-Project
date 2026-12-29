@@ -1,11 +1,9 @@
--- =====================================================================
 -- File    : 06_procedures.sql
 -- Purpose : Business logic stored procedures.
 --   sp_submit_application   - validates and submits an application (ACID)
 --   sp_allocate_scholarships- ranks candidates and creates awards (ACID,
 --                             row lock on the cycle prevents over-awarding)
 --   sp_disburse_award       - pays an installment of an approved award
--- =====================================================================
 
 USE scholarship_db;
 
@@ -15,12 +13,10 @@ DROP PROCEDURE IF EXISTS sp_disburse_award;
 
 DELIMITER $$
 
--- ---------------------------------------------------------------------
 -- Submit an application for a student.
 -- Checks: active student, open cycle, time window, eligibility (GPA,
 -- credits, family income), no duplicate. Inserts the application and its
 -- documents atomically. Returns the new application id in p_application_id.
--- ---------------------------------------------------------------------
 CREATE PROCEDURE sp_submit_application(
   IN  p_student_id     VARCHAR(11),
   IN  p_cycle_id       INT,
@@ -120,12 +116,10 @@ BEGIN
   COMMIT;
 END$$
 
--- ---------------------------------------------------------------------
 -- Allocate awards for a cycle.
 -- The SELECT ... FOR UPDATE on the cycle row serialises concurrent
 -- calls: the second caller waits, then sees the awards already created
 -- and does not exceed the quota.
--- ---------------------------------------------------------------------
 CREATE PROCEDURE sp_allocate_scholarships(
   IN  p_cycle_id      INT,
   OUT p_awarded_count INT
@@ -196,11 +190,9 @@ BEGIN
   COMMIT;
 END$$
 
--- ---------------------------------------------------------------------
 -- Pay an installment for an approved award.
 -- Locks the award row, rejects over-payment, inserts the disbursement
 -- and marks the award 'disbursed' when fully paid.
--- ---------------------------------------------------------------------
 CREATE PROCEDURE sp_disburse_award(
   IN  p_award_id        INT,
   IN  p_amount          DECIMAL(10,2),

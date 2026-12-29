@@ -1,16 +1,12 @@
--- =====================================================================
 -- File    : 12_demo_showcase.sql
 -- Purpose : Safe, read-only / rolled-back demo script for MySQL Workbench.
 --           Open in Workbench, choose Query -> Execute SQL Script
 --           (or highlight a section and press Ctrl+Enter).
 --           It does NOT permanently change any data.
--- =====================================================================
 
 USE scholarship_db;
 
--- =====================================================================
 -- A. WHAT IS IN THE DATABASE (schema, tables, objects)
--- =====================================================================
 SHOW TABLES;
 
 SELECT 'base tables' AS item, COUNT(*) AS value
@@ -44,9 +40,7 @@ SELECT trigger_name, action_timing, event_manipulation, event_object_table
  WHERE trigger_schema = 'scholarship_db'
  ORDER BY trigger_name;
 
--- =====================================================================
 -- B. DESIGN: normalization + derived values (no stored duplicates)
--- =====================================================================
 -- One row per criterion (no criterion1/criterion2 columns) and one row
 -- per score per review (no score1/score2 columns):
 SELECT * FROM cycle_criterion WHERE cycle_id = 9;
@@ -82,9 +76,7 @@ SELECT ra.assignment_id,
   JOIN department sd ON sd.dept_id = s.dept_id
  WHERE ra.application_id = 43;
 
--- =====================================================================
 -- C. ACID TRANSACTION + TRIGGERS  (everything here is rolled back)
--- =====================================================================
 -- C1. Atomicity / ROLLBACK: change is visible inside the transaction,
 --     then undone by ROLLBACK.
 START TRANSACTION;
@@ -120,18 +112,14 @@ SELECT table_name, record_pk, action,
  LIMIT 1;
 ROLLBACK;
 
--- =====================================================================
 -- D. MONEY: award totals, paid so far and remaining balance
--- =====================================================================
 SELECT award_id, student_name, scholarship_name, term_name, amount,
        paid_total, committed_total, remaining_amount, status
   FROM v_finance_awards
  WHERE cycle_id = 7
  ORDER BY rank_no;
 
--- =====================================================================
 -- E. INDEXES (what exists; performance proof is in evidence/index_bench_results.md)
--- =====================================================================
 SHOW INDEX FROM application;
 SHOW INDEX FROM student;
 SHOW INDEX FROM review_assignment;

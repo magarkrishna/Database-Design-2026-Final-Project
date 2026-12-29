@@ -1,4 +1,3 @@
--- =====================================================================
 -- File    : 02_indexes.sql
 -- Purpose : Secondary indexes chosen after the benchmark in
 --           experiments/index_bench/run_index_bench.py
@@ -7,7 +6,6 @@
 --           are created; primary keys, unique constraints and the
 --           indexes InnoDB creates for foreign keys already exist in
 --           01_schema.sql and are NOT repeated here.
--- =====================================================================
 
 USE scholarship_db;
 

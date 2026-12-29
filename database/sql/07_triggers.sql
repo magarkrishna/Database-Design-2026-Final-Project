@@ -1,4 +1,3 @@
--- =====================================================================
 -- File    : 07_triggers.sql
 -- Purpose : Data-integrity and auditing triggers.
 --   1. application      : status history log (insert + status change)
@@ -8,7 +7,6 @@
 --   4. review_score     : score bounds, cycle match and own-review check
 --   5. award            : amount / quota guards + audit trail
 --   6. disbursement     : cannot exceed the awarded amount
--- =====================================================================
 
 USE scholarship_db;
 
@@ -29,9 +27,7 @@ DROP TRIGGER IF EXISTS trg_disbursement_before_insert;
 
 DELIMITER $$
 
--- ---------------------------------------------------------------------
 -- 1. application : write the first entry of the status history
--- ---------------------------------------------------------------------
 CREATE TRIGGER trg_application_after_insert
 AFTER INSERT ON application
 FOR EACH ROW
@@ -43,9 +39,7 @@ BEGIN
      'Application created');
 END$$
 
--- ---------------------------------------------------------------------
 -- 1b. application : log every status change
--- ---------------------------------------------------------------------
 CREATE TRIGGER trg_application_after_update
 AFTER UPDATE ON application
 FOR EACH ROW
@@ -59,11 +53,9 @@ BEGIN
   END IF;
 END$$
 
--- ---------------------------------------------------------------------
 -- 2. review_assignment : flag reviewers from the applicant's department
 --    (the assignment is kept for transparency, but the conflict flag
 --    makes v_application_score ignore that review)
--- ---------------------------------------------------------------------
 CREATE TRIGGER trg_assignment_before_insert
 BEFORE INSERT ON review_assignment
 FOR EACH ROW
@@ -82,11 +74,9 @@ BEGIN
   SET NEW.conflict_flag = (v_reviewer_dept = v_student_dept);
 END$$
 
--- ---------------------------------------------------------------------
 -- 2b. review_assignment : conflict_flag is a derived attribute. Recompute
 --     it on every UPDATE so it cannot be cleared manually (for example by
 --     a committee member trying to allow a same-department review).
--- ---------------------------------------------------------------------
 CREATE TRIGGER trg_assignment_before_update
 BEFORE UPDATE ON review_assignment
 FOR EACH ROW
@@ -105,10 +95,8 @@ BEGIN
   SET NEW.conflict_flag = (v_reviewer_dept = v_student_dept);
 END$$
 
--- ---------------------------------------------------------------------
 -- 3. review_score : score range + criterion must belong to the cycle
 --    + an active reviewer caller may only score their own review
--- ---------------------------------------------------------------------
 CREATE TRIGGER trg_review_score_before_insert
 BEFORE INSERT ON review_score
 FOR EACH ROW
@@ -191,10 +179,8 @@ BEGIN
   END IF;
 END$$
 
--- ---------------------------------------------------------------------
 -- 4. review : an active reviewer caller may only review own assignments;
 --    a submitted review then completes its assignment
--- ---------------------------------------------------------------------
 CREATE TRIGGER trg_review_before_insert
 BEFORE INSERT ON review
 FOR EACH ROW
@@ -229,9 +215,7 @@ BEGIN
    WHERE assignment_id = NEW.assignment_id;
 END$$
 
--- ---------------------------------------------------------------------
 -- 5. award : validate amount, cycle membership and remaining quota
--- ---------------------------------------------------------------------
 CREATE TRIGGER trg_award_before_insert
 BEFORE INSERT ON award
 FOR EACH ROW
@@ -302,9 +286,7 @@ BEGIN
   END IF;
 END$$
 
--- ---------------------------------------------------------------------
 -- 5b. award : audit trail (INSERT / UPDATE / DELETE)
--- ---------------------------------------------------------------------
 CREATE TRIGGER trg_award_after_insert
 AFTER INSERT ON award
 FOR EACH ROW
@@ -349,9 +331,7 @@ BEGIN
           SUBSTRING_INDEX(USER(), '@', 1));
 END$$
 
--- ---------------------------------------------------------------------
 -- 6. disbursement : total paid/scheduled may not exceed the award amount
--- ---------------------------------------------------------------------
 CREATE TRIGGER trg_disbursement_before_insert
 BEFORE INSERT ON disbursement
 FOR EACH ROW

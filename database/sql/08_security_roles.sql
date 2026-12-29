@@ -1,4 +1,3 @@
--- =====================================================================
 -- File    : 08_security_roles.sql
 -- Purpose : Role based access control (least privilege).
 --   role_student   : own applications/documents (views), own-row submit, safe search
@@ -7,11 +6,10 @@
 --   role_finance   : awards and payments only
 --   role_admin     : full control of the application schema
 --   Demo logins (password in README) are mapped in app_account.
--- =====================================================================
 
 USE scholarship_db;
 
--- Remove previous demo users / roles so the script can be re-run --------
+-- Remove previous demo users / roles so the script can be re-run
 DROP USER IF EXISTS 's20243120001'@'localhost';
 DROP USER IF EXISTS 's20243120018'@'localhost';
 DROP USER IF EXISTS 'rev_li'@'localhost';
@@ -22,29 +20,23 @@ DROP ROLE IF EXISTS role_student, role_reviewer, role_committee, role_finance, r
 
 CREATE ROLE role_student, role_reviewer, role_committee, role_finance, role_admin;
 
--- ---------------------------------------------------------------------
 -- role_student
--- ---------------------------------------------------------------------
 GRANT SELECT ON scholarship_db.v_open_cycles              TO role_student;
 GRANT SELECT ON scholarship_db.v_student_own_applications TO role_student;
 GRANT SELECT ON scholarship_db.v_student_own_documents    TO role_student;
 GRANT EXECUTE ON PROCEDURE scholarship_db.sp_submit_application TO role_student;
 
--- ---------------------------------------------------------------------
 -- role_reviewer
 --   Own assignments / own scores via views only. Writes are INSERT-only
 --   on review + review_score; the BEFORE INSERT triggers verify that the
 --   target assignment belongs to this caller's app_account mapping.
--- ---------------------------------------------------------------------
 GRANT SELECT ON scholarship_db.v_reviewer_assignments TO role_reviewer;
 GRANT SELECT ON scholarship_db.v_reviewer_scores      TO role_reviewer;
 GRANT SELECT ON scholarship_db.cycle_criterion        TO role_reviewer;
 GRANT INSERT ON scholarship_db.review                   TO role_reviewer;
 GRANT INSERT ON scholarship_db.review_score             TO role_reviewer;
 
--- ---------------------------------------------------------------------
 -- role_committee
--- ---------------------------------------------------------------------
 GRANT SELECT ON scholarship_db.v_application_summary TO role_committee;
 GRANT SELECT ON scholarship_db.v_cycle_ranking       TO role_committee;
 GRANT SELECT ON scholarship_db.v_assignment_details  TO role_committee;
@@ -68,21 +60,15 @@ GRANT UPDATE (verification_status, verified_by, verified_at)
 GRANT UPDATE (status) ON scholarship_db.application  TO role_committee;
 GRANT EXECUTE ON PROCEDURE scholarship_db.sp_allocate_scholarships TO role_committee;
 
--- ---------------------------------------------------------------------
 -- role_finance
--- ---------------------------------------------------------------------
 GRANT SELECT ON scholarship_db.v_finance_awards TO role_finance;
 GRANT SELECT ON scholarship_db.disbursement     TO role_finance;
 GRANT EXECUTE ON PROCEDURE scholarship_db.sp_disburse_award TO role_finance;
 
--- ---------------------------------------------------------------------
 -- role_admin
--- ---------------------------------------------------------------------
 GRANT ALL PRIVILEGES ON scholarship_db.* TO role_admin;
 
--- ---------------------------------------------------------------------
--- Demo users (one per role) ------------------------------------------
--- ---------------------------------------------------------------------
+-- Demo users (one per role)
 CREATE USER 's20243120001'@'localhost' IDENTIFIED BY 'Student@123';
 CREATE USER 's20243120018'@'localhost' IDENTIFIED BY 'Student@123';
 CREATE USER 'rev_li'@'localhost'       IDENTIFIED BY 'Reviewer@123';

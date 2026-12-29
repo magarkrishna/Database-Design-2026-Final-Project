@@ -66,9 +66,7 @@ def section(title):
     log("=" * 72)
 
 
-# =====================================================================
 # A. Stored procedures
-# =====================================================================
 def procedures():
     section("A. STORED PROCEDURES")
 
@@ -159,9 +157,7 @@ def procedures():
     )
 
 
-# =====================================================================
 # B. Triggers
-# =====================================================================
 def triggers():
     section("B. TRIGGERS")
 
@@ -297,9 +293,7 @@ def triggers():
     )
 
 
-# =====================================================================
 # C. Security roles and row/column restrictions
-# =====================================================================
 def security():
     section("C. SECURITY ROLES, RESTRICTED VIEWS, SQL INJECTION")
 

@@ -1,11 +1,9 @@
--- =====================================================================
 -- Scholarship Application & Selection Management System
 -- File    : 01_schema.sql
 -- Purpose : Create the database and all tables with primary keys,
 --           foreign keys, unique constraints and CHECK constraints.
 -- DBMS    : MySQL 8.0 (InnoDB, utf8mb4)
 -- Run     : mysql -u root -p < sql/01_schema.sql
--- =====================================================================
 
 DROP DATABASE IF EXISTS scholarship_db;
 CREATE DATABASE scholarship_db
@@ -13,10 +11,8 @@ CREATE DATABASE scholarship_db
   COLLATE utf8mb4_0900_ai_ci;
 USE scholarship_db;
 
--- ---------------------------------------------------------------------
 -- 1. faculty : academic faculties (separated from department to remove
 --    the transitive dependency department -> faculty, a 3NF/BCNF fix)
--- ---------------------------------------------------------------------
 CREATE TABLE faculty (
   faculty_id    INT           NOT NULL AUTO_INCREMENT,
   faculty_name  VARCHAR(80)   NOT NULL,
@@ -24,9 +20,7 @@ CREATE TABLE faculty (
   CONSTRAINT uq_faculty_name UNIQUE (faculty_name)
 ) ENGINE = InnoDB;
 
--- ---------------------------------------------------------------------
 -- 2. department : academic departments, each belongs to one faculty
--- ---------------------------------------------------------------------
 CREATE TABLE department (
   dept_id     INT          NOT NULL AUTO_INCREMENT,
   dept_code   VARCHAR(10)  NOT NULL,
@@ -39,9 +33,7 @@ CREATE TABLE department (
     REFERENCES faculty (faculty_id)
 ) ENGINE = InnoDB;
 
--- ---------------------------------------------------------------------
 -- 3. academic_term : semesters used to schedule scholarship cycles
--- ---------------------------------------------------------------------
 CREATE TABLE academic_term (
   term_id     INT          NOT NULL AUTO_INCREMENT,
   term_name   VARCHAR(30)  NOT NULL,
@@ -53,11 +45,9 @@ CREATE TABLE academic_term (
   CONSTRAINT chk_term_dates CHECK (start_date < end_date)
 ) ENGINE = InnoDB;
 
--- ---------------------------------------------------------------------
 -- 4. student : basic student profile (PII: email, phone, dob)
 --    Cumulative GPA is NOT stored here: it is derived from
 --    student_term_record, so there is no update anomaly.
--- ---------------------------------------------------------------------
 CREATE TABLE student (
   student_id       VARCHAR(11)  NOT NULL,
   full_name        VARCHAR(80)  NOT NULL,
@@ -75,9 +65,7 @@ CREATE TABLE student (
   CONSTRAINT chk_student_year CHECK (enrollment_year BETWEEN 2000 AND 2035)
 ) ENGINE = InnoDB;
 
--- ---------------------------------------------------------------------
 -- 5. student_term_record : one row per student per term (GPA + credits)
--- ---------------------------------------------------------------------
 CREATE TABLE student_term_record (
   record_id          INT              NOT NULL AUTO_INCREMENT,
   student_id         VARCHAR(11)      NOT NULL,
@@ -95,10 +83,8 @@ CREATE TABLE student_term_record (
   CONSTRAINT chk_record_credits CHECK (credits_earned <= credits_attempted)
 ) ENGINE = InnoDB;
 
--- ---------------------------------------------------------------------
 -- 6. scholarship_category : category of award + its default amount
 --    (scholarship -> category -> default_amount kept in its own table)
--- ---------------------------------------------------------------------
 CREATE TABLE scholarship_category (
   category_id     INT            NOT NULL AUTO_INCREMENT,
   category_name   VARCHAR(40)    NOT NULL,
@@ -108,9 +94,7 @@ CREATE TABLE scholarship_category (
   CONSTRAINT chk_category_amount CHECK (default_amount > 0)
 ) ENGINE = InnoDB;
 
--- ---------------------------------------------------------------------
 -- 7. scholarship : reusable definition of a scholarship programme
--- ---------------------------------------------------------------------
 CREATE TABLE scholarship (
   scholarship_id    INT           NOT NULL AUTO_INCREMENT,
   scholarship_code  VARCHAR(12)   NOT NULL,
@@ -125,10 +109,8 @@ CREATE TABLE scholarship (
     REFERENCES scholarship_category (category_id)
 ) ENGINE = InnoDB;
 
--- ---------------------------------------------------------------------
 -- 8. scholarship_cycle : one offering of a scholarship in a term.
 --    Holds quota, amount, eligibility thresholds and the time window.
--- ---------------------------------------------------------------------
 CREATE TABLE scholarship_cycle (
   cycle_id           INT            NOT NULL AUTO_INCREMENT,
   scholarship_id     INT            NOT NULL,
@@ -153,10 +135,8 @@ CREATE TABLE scholarship_cycle (
   CONSTRAINT chk_cycle_dates CHECK (open_date < deadline)
 ) ENGINE = InnoDB;
 
--- ---------------------------------------------------------------------
 -- 9. cycle_criterion : scoring rubric of a cycle (one row per criterion)
 --    Replaces repeating columns criterion1, criterion2, criterion3 (1NF)
--- ---------------------------------------------------------------------
 CREATE TABLE cycle_criterion (
   criterion_id    INT              NOT NULL AUTO_INCREMENT,
   cycle_id        INT              NOT NULL,
@@ -171,9 +151,7 @@ CREATE TABLE cycle_criterion (
   CONSTRAINT chk_criterion_max CHECK (max_score > 0)
 ) ENGINE = InnoDB;
 
--- ---------------------------------------------------------------------
 -- 10. reviewer : staff members who evaluate applications
--- ---------------------------------------------------------------------
 CREATE TABLE reviewer (
   reviewer_id  INT          NOT NULL AUTO_INCREMENT,
   staff_no     VARCHAR(12)  NOT NULL,
@@ -191,10 +169,8 @@ CREATE TABLE reviewer (
   CONSTRAINT chk_reviewer_load CHECK (max_load > 0)
 ) ENGINE = InnoDB;
 
--- ---------------------------------------------------------------------
 -- 11. application : a student's application to one scholarship cycle.
 --     UNIQUE(student_id, cycle_id) = a student applies once per cycle.
--- ---------------------------------------------------------------------
 CREATE TABLE application (
   application_id  INT            NOT NULL AUTO_INCREMENT,
   student_id      VARCHAR(11)    NOT NULL,
@@ -213,10 +189,8 @@ CREATE TABLE application (
   CONSTRAINT chk_application_income CHECK (family_income >= 0)
 ) ENGINE = InnoDB;
 
--- ---------------------------------------------------------------------
 -- 12. application_document : supporting files of an application
 --     (one row per document type, not repeating columns -> 1NF)
--- ---------------------------------------------------------------------
 CREATE TABLE application_document (
   doc_id               INT          NOT NULL AUTO_INCREMENT,
   application_id       INT          NOT NULL,
@@ -236,9 +210,7 @@ CREATE TABLE application_document (
   )
 ) ENGINE = InnoDB;
 
--- ---------------------------------------------------------------------
 -- 13. application_status_log : history of status changes (audit trail)
--- ---------------------------------------------------------------------
 CREATE TABLE application_status_log (
   log_id          BIGINT       NOT NULL AUTO_INCREMENT,
   application_id  INT          NOT NULL,
@@ -252,11 +224,9 @@ CREATE TABLE application_status_log (
     REFERENCES application (application_id) ON DELETE CASCADE
 ) ENGINE = InnoDB;
 
--- ---------------------------------------------------------------------
 -- 14. review_assignment : assigns a reviewer to an application (M:N)
 --     conflict_flag is set automatically by a trigger when the reviewer
 --     belongs to the same department as the applicant.
--- ---------------------------------------------------------------------
 CREATE TABLE review_assignment (
   assignment_id   INT          NOT NULL AUTO_INCREMENT,
   reviewer_id     INT          NOT NULL,
@@ -273,9 +243,7 @@ CREATE TABLE review_assignment (
     REFERENCES application (application_id)
 ) ENGINE = InnoDB;
 
--- ---------------------------------------------------------------------
 -- 15. review : the completed evaluation of one assignment (1:1)
--- ---------------------------------------------------------------------
 CREATE TABLE review (
   review_id       INT          NOT NULL AUTO_INCREMENT,
   assignment_id   INT          NOT NULL,
@@ -288,11 +256,9 @@ CREATE TABLE review (
     REFERENCES review_assignment (assignment_id) ON DELETE CASCADE
 ) ENGINE = InnoDB;
 
--- ---------------------------------------------------------------------
 -- 16. review_score : one score per criterion per review.
 --     Key (review_id, criterion_id) is the classic multi-valued fix:
 --     replaces score1, score2, score3 columns -> 1NF / BCNF.
--- ---------------------------------------------------------------------
 CREATE TABLE review_score (
   review_id     INT           NOT NULL,
   criterion_id  INT           NOT NULL,
@@ -305,9 +271,7 @@ CREATE TABLE review_score (
   CONSTRAINT chk_score_nonnegative CHECK (score >= 0)
 ) ENGINE = InnoDB;
 
--- ---------------------------------------------------------------------
 -- 17. award : result of the selection (one award per winning application)
--- ---------------------------------------------------------------------
 CREATE TABLE award (
   award_id        INT            NOT NULL AUTO_INCREMENT,
   application_id  INT            NOT NULL,
@@ -327,10 +291,8 @@ CREATE TABLE award (
   CONSTRAINT chk_award_amount CHECK (amount > 0)
 ) ENGINE = InnoDB;
 
--- ---------------------------------------------------------------------
 -- 18. disbursement : installments paid for an award.
 --     Total installments may never exceed the award amount (trigger).
--- ---------------------------------------------------------------------
 CREATE TABLE disbursement (
   disbursement_id  INT            NOT NULL AUTO_INCREMENT,
   award_id         INT            NOT NULL,
@@ -349,9 +311,7 @@ CREATE TABLE disbursement (
   CONSTRAINT chk_disbursement_amount CHECK (amount > 0)
 ) ENGINE = InnoDB;
 
--- ---------------------------------------------------------------------
 -- 19. audit_log : generic audit table written by triggers
--- ---------------------------------------------------------------------
 CREATE TABLE audit_log (
   log_id      BIGINT       NOT NULL AUTO_INCREMENT,
   table_name  VARCHAR(64)  NOT NULL,
@@ -364,11 +324,9 @@ CREATE TABLE audit_log (
   PRIMARY KEY (log_id)
 ) ENGINE = InnoDB;
 
--- ---------------------------------------------------------------------
 -- 20. app_account : maps a MySQL login name to a business identity.
 --     Used by the restricted views to implement row-level access
 --     (MySQL has no native RLS, so view + CURRENT_USER() is used).
--- ---------------------------------------------------------------------
 CREATE TABLE app_account (
   account_id    INT          NOT NULL AUTO_INCREMENT,
   db_username   VARCHAR(32)  NOT NULL,

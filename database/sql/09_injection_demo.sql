@@ -1,4 +1,3 @@
--- =====================================================================
 -- File    : 09_injection_demo.sql
 -- Purpose : SQL injection demonstration.
 --   sp_find_student_safe   : PREPARE + EXECUTE USING with a bound value
@@ -15,7 +14,6 @@
 -- Run experiments/functional_tests.py (section C): the safe procedure
 -- returns 0 rows for the payload, the student is denied EXECUTE on the
 -- unsafe procedure, and root (DBA, demo only) shows the unsafe leak.
--- =====================================================================
 
 USE scholarship_db;
 
@@ -52,7 +50,7 @@ END$$
 
 DELIMITER ;
 
--- Students may call only the safe, non-PII search procedure -----------
+-- Students may call only the safe, non-PII search procedure
 GRANT EXECUTE ON PROCEDURE scholarship_db.sp_find_student_safe TO role_student;
 -- sp_find_student_unsafe is intentionally NOT granted to any role.
 -- Only root / admin (role_admin has ALL on scholarship_db) may run it.

@@ -38,9 +38,12 @@ Then refresh Schemas. Afterwards run `sql/99_verify.sql` to confirm counts.
 
 ---
 
-## 2. Run the showcase script (safe demo file)
+## 2. Run the demo scripts (safe demo files)
 
-Open **`sql/12_demo_showcase.sql`** in Workbench (`File → Open SQL Script`).
+- **`sql/12_demo_showcase.sql`** is the general showcase: schema counts, normalization, rollback, triggers, finance view and indexes.
+- **`sql/13_teacher_demo.sql`** is a read-only question bank for the teacher's common questions: data counts, available scholarships, ranking, final score, payments, balance, permissions, password storage, cascade rules, SQL injection and `EXPLAIN ANALYZE`.
+
+Open either file in Workbench (`File → Open SQL Script`).
 
 - Run everything: click **Execute SQL Script** (lightning icon).
 - Or better for presenting: select one section at a time and press **`Ctrl+Enter`** (Execute
@@ -168,12 +171,57 @@ Prepare 4 windows **before** the session:
 - **Row-level security?** MySQL has no native RLS; implemented with views that map `USER()` to `app_account`, view-only reads for restricted roles, and BEFORE INSERT/UPDATE triggers for reviewer writes and the derived `conflict_flag`.
 - **Can a reviewer write for an assignment that is not theirs?** No. Reviewers have INSERT-only grants on `review` / `review_score`; `trg_review_before_insert` and the score triggers compare the row's reviewer against the caller's `app_account` mapping and reject anything else. They also have no base-table `SELECT` on those tables; own rows are read through `v_reviewer_assignments` / `v_reviewer_scores`.
 - **Why is cycle 9's second candidate 92.80 instead of 92?** One of its two reviewers is from the same department; the trigger set `conflict_flag = 1`, and the score view excludes flagged reviews.
-- **Why does the project have no UI?** Optional in the brief; the marks focus on design, SQL, concurrency, security and optimization.
+- **Why does the project have no UI?** The database is the main deliverable, and the brief marks the application layer optional. We added an optional Flask + MySQL portal in `web/` as an extra demonstration.
 - **How do you reset after experiments?** Run `.\run_all.ps1` (rebuilds the seed state).
+
+### Business rules in the database
+
+| Rule | Implementation |
+|---|---|
+| BR1: a student can apply once per cycle, only while it is open and within the time window, and only if active with enough GPA, credits and allowed family income | `sp_submit_application`, `uq_application_student_cycle`, `fk_application_student`, `fk_application_cycle` |
+| BR2: an application can have at most one document of each type; verified or rejected documents need a verifier and timestamp | `uq_app_doc_type`, `chk_app_doc_verified` |
+| BR3: a reviewer from the applicant's department is flagged as a conflict and excluded from scoring; reviewers can only score their own assignments | `trg_assignment_before_insert`, `trg_assignment_before_update`, `trg_review_before_insert`, score triggers, `v_application_score` |
+| BR4: every score must be between 0 and the criterion maximum and must use a criterion from the application's cycle | `trg_review_score_before_insert`, `trg_review_score_before_update` |
+| BR5: an award must belong to its cycle, cannot exceed the cycle award amount, and active awards cannot exceed the quota | `trg_award_before_insert`, `trg_award_before_update`, `sp_allocate_scholarships` |
+| BR6: only approved awards can be paid; total paid and scheduled payments cannot exceed the award amount; an award closes when fully paid | `trg_disbursement_before_insert`, `sp_disburse_award` |
+| BR7: students and reviewers see only their own rows; the committee manages cycles, criteria and assignments; finance manages payments | `v_student_own_applications`, `v_student_own_documents`, `v_reviewer_assignments`, `v_reviewer_scores`, role grants in `08_security_roles.sql` |
 
 ---
 
-## 6. If something goes wrong on the spot
+## 6. Teacher question quick reference
+
+Use `sql/13_teacher_demo.sql` for the runnable queries. The answers below cover the common questions asked in other groups, adapted to this scholarship project.
+
+| Question | Where to answer | Key point |
+|---|---|---|
+| Show the data in the code, not the website | `13_teacher_demo.sql` section 1; `04_seed_operational.sql` | Counts and sample rows come from the SQL files/database; the web portal is only an optional extra |
+| Can you run some SQL queries? | `10_analytical_queries.sql`, `13_teacher_demo.sql` sections 1-4 | 10 reporting queries plus ad-hoc joins, grouping and subqueries |
+| Stored query / stored procedure | `SHOW PROCEDURE STATUS WHERE Db = 'scholarship_db'` (section 6) | 3 business procedures + 3 functions + 2 demo procedures; use `SHOW CREATE PROCEDURE sp_allocate_scholarships` to show the code |
+| Show or write a query that returns no rows | `13_teacher_demo.sql` section 2 (`status = 'withdrawn'`) | Returns 0 rows without an error; the query is still valid |
+| What is 1NF? | `README.md` section 3; `cycle_criterion` and `review_score` | No repeating groups or multi-valued columns; one row per criterion/score |
+| Show the ER diagram and notation | Workbench `Database → Reverse Engineer` | 20 tables in 5 groups; Workbench EER uses crow's-foot (IE) notation |
+| Business rule 1 / explain a business rule | Business rules table above | BR1: eligibility and one application per cycle are enforced by `sp_submit_application` and the unique constraint |
+| Ranking of applications | `v_cycle_ranking`, Q1, `13_teacher_demo.sql` section 3 | Cycle 9 scores: 95.00, 92.80, 89.00, 86.00, 83.00, 80.00 |
+| Final score calculation | `v_application_score`, `fn_application_score`, `13_teacher_demo.sql` section 3 | Weighted average of non-conflicting reviews; application 46 returns 83.00 |
+| All available scholarships / courses | `v_open_cycles`, `13_teacher_demo.sql` section 2 | Open cycle 11 is Research Innovation Grant; the other query lists every cycle and programme |
+| Payments for a specific student | `13_teacher_demo.sql` section 4 | `v_finance_awards` and `disbursement` for `20243120001` |
+| Procedure/function for balance | `v_finance_awards.remaining_amount`, raw sum query in section 4 | `amount - sum(paid/scheduled)`; award 21 has 3,000 - 1,500 = 1,500 remaining |
+| Scholarship approval/allocation function | `SHOW CREATE PROCEDURE sp_allocate_scholarships`; `13_teacher_demo.sql` section 6 | Ranks reviewed candidates under the cycle lock and creates awards up to the quota; `CALL sp_allocate_scholarships(9, @n)` changes data, `CALL ...(12, @n)` safely shows the draft-cycle error |
+| Coordinator/committee part | `13_teacher_demo.sql` section 5 | `com_wang` has `role_committee`: views, cycle/criteria management, assignments, document verification, allocation procedure |
+| Can a student modify/delete data? | `13_teacher_demo.sql` section 5 and the student connection | Students only have views and safe procedures; `DELETE FROM application` gives `ERROR 1142 command denied` |
+| Show the password or password table | `13_teacher_demo.sql` section 9 | `app_account` has no password column; MySQL stores hashed authentication in `mysql.user`; never display hashes |
+| Delete a student: what happens? | `13_teacher_demo.sql` section 8 | `ERROR 1451` because `app_account`, `application`, `student_term_record` reference `student` with `NO ACTION` |
+| Delete cascade and entity integrity | `13_teacher_demo.sql` section 8 | `application_document`, `application_status_log`, `review`, `review_score` cascade; parent rows with children are protected |
+| What happens if a table is deleted? | Explain with `REFERENTIAL_CONSTRAINTS` | Dropping a referenced parent table fails while FK constraints exist; don't run `DROP TABLE` during the live demo |
+| Triggers and rollback | `12_demo_showcase.sql` section C; `13_teacher_demo.sql` section 7 | Rollback restores data; status-log and award-audit triggers insert history rows inside the transaction |
+| Trigger rejecting bad data | Run separately: `UPDATE review_score SET score = 150 WHERE review_id = 1 AND criterion_id = 1;` | `ERROR 1644` from `trg_review_score_before_update`; the row stays 97.00 |
+| SQL injection example | `09_injection_demo.sql`, `13_teacher_demo.sql` section 10 | Safe prepared procedure returns 0 rows for the payload; vulnerable procedure leaks 80 rows only for root/admin; students are denied EXECUTE |
+| SQL dump / backup / recovery | `evidence/backup_full.sql`, `11_recovery_demo.sql`, `evidence/recovery_demo.log` | `mysqldump` backup plus binlog point-in-time recovery; R1 shows rollback after client failure |
+| Index performance before/after | `evidence/index_bench_results.md`, `experiments/index_bench/run_index_bench.py`, `13_teacher_demo.sql` section 11 | Run the script for a fresh benchmark; BQ1 9.66 → 0.16 ms, BQ2 14.70 → 0.31 ms, BQ4 139 → 32.4 ms |
+
+---
+
+## 7. If something goes wrong on the spot
 
 - `Can't connect` / password error → check the connection uses `root` and the password; Run `MySQL80` service is running (`services.msc`).
 - `SELECT command denied` in Workbench root tab → you're actually on the student connection tab; switch tabs.

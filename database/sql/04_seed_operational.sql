@@ -1,15 +1,13 @@
--- =====================================================================
 -- File    : 04_seed_operational.sql
 -- Purpose : Operational sample data (50+ rows per major table).
 --           Generated deterministically; covers 8 completed cycles,
 --           one cycle under review (quota-race demo), one closed
 --           cycle with partial reviews, one open cycle (submission
 --           demo) and one draft cycle.
--- =====================================================================
 
 USE scholarship_db;
 
--- Students (80) -------------------------------------------------------
+-- Students (80)
 INSERT INTO student (student_id, full_name, gender, dob, email, phone, dept_id, enrollment_year, status) VALUES
   ('20233120001', 'ARJUN SHARMA', 'M', '2004-01-01', '20233120001@ynu.edu.cn', '13810000017', 1, 2023, 'active'),
   ('20233120002', 'WANG HAO', 'F', '2004-02-07', '20233120002@ynu.edu.cn', '13810000171', 2, 2023, 'active'),
@@ -92,7 +90,7 @@ INSERT INTO student (student_id, full_name, gender, dob, email, phone, dept_id, 
   ('20253120014', 'LIN LAN', 'M', '2004-07-05', '20253120014@ynu.edu.cn', '13810010703', 1, 2025, 'active'),
   ('20253120015', 'LUO MIN', 'F', '2004-08-11', '20253120015@ynu.edu.cn', '13810010857', 2, 2025, 'suspended');
 
--- Student term records (80 students x 4 terms = 320 rows) -------------
+-- Student term records (80 students x 4 terms = 320 rows)
 INSERT INTO student_term_record (record_id, student_id, term_id, gpa, credits_attempted, credits_earned) VALUES
   (1, '20233120001', 1, 2.54, 24, 24),
   (2, '20233120001', 2, 2.50, 20, 18),
@@ -415,7 +413,7 @@ INSERT INTO student_term_record (record_id, student_id, term_id, gpa, credits_at
   (319, '20253120015', 3, 2.58, 20, 20),
   (320, '20253120015', 4, 2.54, 22, 22);
 
--- Applications --------------------------------------------------------
+-- Applications
 INSERT INTO application (application_id, student_id, cycle_id, statement, family_income, status, submitted_at) VALUES
   (1, '20243120001', 1, 'Financial support would reduce my family burden and let me focus on study.', 8100.00, 'awarded', '2024-09-21 09:07:00'),
   (2, '20243120023', 1, 'I respectfully apply for this scholarship to support my studies.', 8900.00, 'awarded', '2024-09-13 14:41:00'),
@@ -471,7 +469,7 @@ INSERT INTO application (application_id, student_id, cycle_id, statement, family
   (52, '20243120023', 11, 'Financial support would reduce my family burden and let me focus on study.', 17200.00, 'submitted', DATE_SUB(NOW(), INTERVAL 2 DAY)),
   (53, '20233120009', 11, 'I respectfully apply for this scholarship to support my studies.', 16500.00, 'submitted', DATE_SUB(NOW(), INTERVAL 2 DAY));
 
--- Application documents -----------------------------------------------
+-- Application documents
 INSERT INTO application_document (doc_id, application_id, doc_type, file_ref, uploaded_at, verification_status, verified_by, verified_at) VALUES
   (1, 1, 'transcript', 'docs/app-0001/transcript.pdf', '2024-09-21 10:07:00', 'verified', 'com_wang', '2024-09-22 09:07:00'),
   (2, 1, 'income_certificate', 'docs/app-0001/income_certificate.pdf', '2024-09-21 10:07:00', 'verified', 'com_wang', '2024-09-22 09:07:00'),
@@ -716,7 +714,7 @@ INSERT INTO application_status_log (application_id, old_status, new_status, chan
   (52, NULL, 'submitted', 's20243120023', DATE_SUB(NOW(), INTERVAL 2 DAY), 'Application submitted'),
   (53, NULL, 'submitted', 's20233120009', DATE_SUB(NOW(), INTERVAL 2 DAY), 'Application submitted');
 
--- Review assignments --------------------------------------------------
+-- Review assignments
 INSERT INTO review_assignment (assignment_id, reviewer_id, application_id, assigned_at, due_date, status, conflict_flag) VALUES
   (1, 1, 1, '2024-10-12 23:59:59', '2024-10-24', 'completed', 0),
   (2, 2, 1, '2024-10-12 23:59:59', '2024-10-24', 'completed', 0),
@@ -821,7 +819,7 @@ INSERT INTO review_assignment (assignment_id, reviewer_id, application_id, assig
   (101, 7, 51, '2026-04-02 23:59:59', '2026-04-14', 'assigned', 0),
   (102, 8, 51, '2026-04-02 23:59:59', '2026-04-14', 'assigned', 0);
 
--- Reviews -------------------------------------------------------------
+-- Reviews
 INSERT INTO review (review_id, assignment_id, recommendation, overall_comment, submitted_at) VALUES
   (1, 1, 'award', 'Strong application, meets all criteria.', '2024-10-22 23:59:59'),
   (2, 2, 'award', 'Strong application, meets all criteria.', '2024-10-22 23:59:59'),
@@ -923,7 +921,7 @@ INSERT INTO review (review_id, assignment_id, recommendation, overall_comment, s
   (98, 98, 'award', 'Strong application, meets all criteria.', '2026-04-12 23:59:59'),
   (99, 99, 'award', 'Does not rank within the available quota this round.', '2026-04-12 23:59:59');
 
--- Review scores (one row per criterion per review) --------------------
+-- Review scores (one row per criterion per review)
 INSERT INTO review_score (review_id, criterion_id, score) VALUES
   (1, 1, 97.00),
   (1, 2, 94.00),
@@ -1124,7 +1122,7 @@ INSERT INTO review_score (review_id, criterion_id, score) VALUES
   (99, 19, 87.00),
   (99, 20, 84.00);
 
--- Awards (cycles 1-8) -------------------------------------------------
+-- Awards (cycles 1-8)
 INSERT INTO award (award_id, application_id, cycle_id, rank_no, amount, status, awarded_at, approved_by) VALUES
   (1, 1, 1, 1, 5000, 'disbursed', '2024-10-30 10:00:00', 'com_wang'),
   (2, 2, 1, 2, 5000, 'disbursed', '2024-10-30 10:00:00', 'com_wang'),
