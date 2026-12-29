@@ -216,7 +216,7 @@ Use `sql/13_teacher_demo.sql` for the runnable queries. The answers below cover 
 | Triggers and rollback | `12_demo_showcase.sql` section C; `13_teacher_demo.sql` section 7 | Rollback restores data; status-log and award-audit triggers insert history rows inside the transaction |
 | Trigger rejecting bad data | Run separately: `UPDATE review_score SET score = 150 WHERE review_id = 1 AND criterion_id = 1;` | `ERROR 1644` from `trg_review_score_before_update`; the row stays 97.00 |
 | SQL injection example | `09_injection_demo.sql`, `13_teacher_demo.sql` section 10 | Safe prepared procedure returns 0 rows for the payload; vulnerable procedure leaks 80 rows only for root/admin; students are denied EXECUTE |
-| SQL dump / backup / recovery | `evidence/backup_full.sql`, `11_recovery_demo.sql`, `evidence/recovery_demo.log` | `mysqldump` backup plus binlog point-in-time recovery; R1 shows rollback after client failure |
+| SQL dump / backup / recovery | `13_teacher_demo.sql` section 12, `evidence/backup_full.sql`, `11_recovery_demo.sql`, `evidence/recovery_demo.log` | `SHOW MASTER STATUS` + dump/restore commands; run `experiments/recovery/run_recovery.py` for the live demo; R1 shows rollback after client failure |
 | Index performance before/after | `evidence/index_bench_results.md`, `experiments/index_bench/run_index_bench.py`, `13_teacher_demo.sql` section 11 | Run the script for a fresh benchmark; BQ1 9.66 → 0.16 ms, BQ2 14.70 → 0.31 ms, BQ4 139 → 32.4 ms |
 
 ---

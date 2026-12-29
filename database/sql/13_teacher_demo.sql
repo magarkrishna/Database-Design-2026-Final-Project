@@ -230,3 +230,29 @@ FROM application
 WHERE cycle_id = 3 AND status = 'under_review'
 ORDER BY submitted_at DESC
 LIMIT 20;
+
+-- Section 12: backup dump and recovery.
+-- What it does: shows the binary logging settings, current binary log position and table
+-- storage engines, then the commands used for the dump and point-in-time restore are listed
+-- in the comments below.
+-- When the teacher asks: "show me your SQL dump", "how do you recover the database?",
+-- "where are your recovery files?", "is binary logging enabled?"
+-- Files: evidence/backup_full.sql (full dump), evidence/recovery_demo.log (captured output),
+--   experiments/recovery/run_recovery.py (executed demo), 11_recovery_demo.sql (runbook).
+-- Live demo (about 10 seconds, drops and restores scholarship_db, cleans up afterwards):
+--   python experiments\recovery\run_recovery.py
+-- Manual backup command:
+--   mysqldump -u root -p --single-transaction --routines --triggers --events ^
+--       --databases scholarship_db > evidence/backup_full.sql
+-- Manual restore command:
+--   mysql -u root -p < evidence/backup_full.sql
+-- Point-in-time recovery replays binary log events from P0 (taken before the backup) to P1
+-- (taken before the failure) with mysqlbinlog, restoring committed changes made after the dump.
+SHOW VARIABLES WHERE Variable_name IN (
+  'log_bin', 'binlog_format', 'innodb_flush_log_at_trx_commit', 'datadir'
+);
+SHOW MASTER STATUS;
+SELECT table_name, engine, table_rows
+FROM information_schema.tables
+WHERE table_schema = 'scholarship_db' AND table_type = 'BASE TABLE'
+ORDER BY table_name;
