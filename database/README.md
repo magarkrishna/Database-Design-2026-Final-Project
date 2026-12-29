@@ -170,6 +170,15 @@ database/
 │  ├─ 12_demo_showcase.sql         # safe read-only / rolled-back Workbench demo
 │  ├─ 13_teacher_demo.sql          # teacher Q&A query pack (read-only / rolled-back)
 │  └─ 99_verify.sql                # object counts, row counts, 8 integrity checks
+├─ role_demos/
+│  ├─ README.md                    # how to use one Workbench script per demo person
+│  ├─ 00_admin_system.sql          # admin_app demo
+│  ├─ 01_student_krishna.sql       # s20243120001 demo
+│  ├─ 02_student_sangam.sql        # s20243120018 demo
+│  ├─ 03_reviewer_dr_li.sql        # rev_li demo
+│  ├─ 04_committee_prof_wang.sql   # com_wang demo
+│  ├─ 05_finance_ms_zhao.sql       # fin_zhao demo
+│  └─ 06_root_dba.sql              # root DBA demo
 ├─ experiments/
 │  ├─ functional_tests.py          # procedures, triggers, roles, injection (49 checks)
 │  ├─ concurrency/

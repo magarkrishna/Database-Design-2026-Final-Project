@@ -95,6 +95,12 @@ The showcase script is **safe**: all `UPDATE` experiments are wrapped in
 
 ## 4. Student / reviewer / finance connections in Workbench
 
+Ready-made scripts for every demo person are in `role_demos/` (`00_admin_system.sql`,
+`01_student_krishna.sql`, `02_student_sangam.sql`, `03_reviewer_dr_li.sql`,
+`04_committee_prof_wang.sql`, `05_finance_ms_zhao.sql`, `06_root_dba.sql`). Connect with the
+matching account below, open that file and run the statements. Allowed queries come first;
+the "Permission checks" at the bottom are expected to fail with a red error.
+
 The restricted views filter rows by the **MySQL login**, so to see row-level security you must
 connect as that user (root sees everything).
 
